@@ -1,0 +1,12 @@
+# LaTeX build output (PDFs under examples/ are tracked on purpose)
+build/
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.xdv
+*.toc
+*.synctex.gz
+
+# macOS
+.DS_Store

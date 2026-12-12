@@ -1,0 +1,84 @@
+% !TEX program = xelatex
+% paper-math template (English): xelatex + article, amsmath stack. Chinese version: template-zh.tex.
+% US Letter instead of A4: change a4paper to letterpaper.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,bm}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+%% ---------- math macros (extend freely; keep names short and consistent) ----------
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\tr}{tr}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\dd}{\mathop{}\!\mathrm{d}}   % differential: \int f(x)\dd x
+\newcommand{\trans}{^{\top}}               % transpose: A\trans
+\providecommand{\vcentcolon}{\mathrel{\mathop{:}}}
+\providecommand{\coloneqq}{\vcentcolon\mathrel{\mkern-1.2mu}=}  % ":=", same look as mathtools' \coloneqq
+
+%% ---------- theorem-like environments (one shared counter, as in papers) ----------
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem*{remark}{Remark}
+
+%% ---------- compact title block, page numbers only ----------
+\makeatletter
+\renewcommand{\maketitle}{%
+  \begin{center}
+    {\LARGE\bfseries\@title\par}
+    \ifx\@author\@empty\else\vspace{0.6em}{\large\@author\par}\fi
+    \ifx\@date\@empty\else\vspace{0.3em}{\normalsize\@date\par}\fi
+  \end{center}\vspace{0.6em}}
+\makeatother
+\pagestyle{plain}
+
+\title{Title}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Setup}
+% Define symbols and assumptions first, then state results. Keep inline math short; put long formulas in display.
+Consider \dots, with $x\in\R^d$ and density $p(x)$. The expectation is defined as
+\begin{equation}\label{eq:def}
+  \E[f(X)]\coloneqq\int f(x)\,p(x)\dd x.
+\end{equation}
+
+\begin{theorem}[Name]\label{thm:main}
+  Under the assumptions above,
+  \begin{equation}\label{eq:main}
+    \Var(X)=\E[X^2]-\bigl(\E[X]\bigr)^2.
+  \end{equation}
+\end{theorem}
+
+\begin{proof}
+  % One transformation per line; justify non-obvious steps at the end of the line.
+  \begin{equation}\label{eq:step}
+  \begin{aligned}
+    \Var(X)&=\E\bigl[(X-\E[X])^2\bigr]\\
+           &=\E[X^2]-2\,\E[X]\,\E[X]+\bigl(\E[X]\bigr)^2
+            =\E[X^2]-\bigl(\E[X]\bigr)^2.
+  \end{aligned}
+  \end{equation}
+  The claim~\eqref{eq:main} follows from the definition~\eqref{eq:def} and linearity.
+\end{proof}
+
+\end{document}
+
+% ---- patterns (delete when not needed) ----
+%  one number for a multi-line derivation:  \begin{equation}\begin{aligned} a &= b \\ &= c \end{aligned}\end{equation}
+%  a number on every line:                  \begin{align} a &= b \label{eq:1}\\ &= c \label{eq:2} \end{align}
+%  piecewise:                               f(x)=\begin{cases} 1 & x\ge 0\\ 0 & x<0 \end{cases}
+%  matrix:                                  \begin{pmatrix} a & b \\ c & d \end{pmatrix}
+%  step note:                               a \overset{\text{(a)}}{=} b      % then explain (a) in the next sentence
+%  brace under a term:                      \underbrace{\sum_i x_i}_{=\,1}
+%  conditional expectation:                 \E\bigl[X \bigm| Y\bigr]
+%  definition / final result:               J(\theta)\coloneqq\E[R]        \boxed{\,x^\ast=\argmin_x f(x)\,}

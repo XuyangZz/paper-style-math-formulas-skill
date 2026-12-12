@@ -1,0 +1,118 @@
+% !TEX program = xelatex
+\documentclass[11pt,a4paper]{ctexart}
+\usepackage[margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,bm}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+%% ---------- math macros (extend freely; keep names short and consistent) ----------
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\tr}{tr}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\dd}{\mathop{}\!\mathrm{d}}   % differential: \int f(x)\dd x
+\newcommand{\trans}{^{\top}}               % transpose: A\trans
+\providecommand{\vcentcolon}{\mathrel{\mathop{:}}}
+\providecommand{\coloneqq}{\vcentcolon\mathrel{\mkern-1.2mu}=}  % ":=", same look as mathtools' \coloneqq
+
+%% ---------- theorem-like environments (one shared counter, as in papers) ----------
+\newtheorem{theorem}{定理}
+\newtheorem{lemma}[theorem]{引理}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{定义}
+\theoremstyle{remark}\newtheorem*{remark}{注}
+\renewcommand{\proofname}{证明}
+
+%% ---------- compact title block, page numbers only ----------
+\makeatletter
+\renewcommand{\maketitle}{%
+  \begin{center}
+    {\LARGE\bfseries\@title\par}
+    \ifx\@author\@empty\else\vspace{0.6em}{\large\@author\par}\fi
+    \ifx\@date\@empty\else\vspace{0.3em}{\normalsize\@date\par}\fi
+  \end{center}\vspace{0.6em}}
+\makeatother
+\pagestyle{plain}
+
+\title{策略梯度定理的推导}
+\author{}
+\date{}
+\newcommand{\gradth}{\nabla_{\theta}}   % (macro specific to this example)
+
+\begin{document}
+\maketitle
+
+\section{设定}
+考虑时域为 $T$ 的马尔可夫决策过程。轨迹 $\tau=(s_0,a_0,\dots,s_T,a_T)$ 在策略 $\pi_\theta$ 下的概率为
+\begin{equation}\label{eq:traj}
+  p_\theta(\tau)=\rho_0(s_0)\prod_{t=0}^{T}\pi_\theta(a_t\mid s_t)\prod_{t=0}^{T-1}P(s_{t+1}\mid s_t,a_t),
+\end{equation}
+其中 $\rho_0$ 为初始状态分布，$P$ 为转移核。目标函数取折扣回报的期望：
+\begin{equation}\label{eq:obj}
+  J(\theta)\coloneqq\E_{\tau\sim p_\theta}\!\bigl[R(\tau)\bigr],
+  \qquad R(\tau)=\sum_{t=0}^{T}\gamma^{t}\,r(s_t,a_t).
+\end{equation}
+
+\begin{theorem}[策略梯度定理]\label{thm:pg}
+令 $G_t\coloneqq\sum_{t'=t}^{T}\gamma^{t'-t}\,r(s_{t'},a_{t'})$，则
+\begin{equation}
+  \gradth J(\theta)=\E_{\tau\sim p_\theta}\!\Bigl[\sum_{t=0}^{T}\gamma^{t}\,\gradth\log\pi_\theta(a_t\mid s_t)\,G_t\Bigr].
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+\textbf{第一步（对数导数技巧）。}
+利用 $\gradth p_\theta=p_\theta\,\gradth\log p_\theta$，
+\begin{equation}\label{eq:logderiv}
+\begin{aligned}
+  \gradth J(\theta)
+  &=\gradth\!\int p_\theta(\tau)\,R(\tau)\dd\tau
+   =\int\gradth p_\theta(\tau)\,R(\tau)\dd\tau\\
+  &=\int p_\theta(\tau)\,\gradth\log p_\theta(\tau)\,R(\tau)\dd\tau
+   =\E_{\tau\sim p_\theta}\!\bigl[\gradth\log p_\theta(\tau)\,R(\tau)\bigr].
+\end{aligned}
+\end{equation}
+
+\textbf{第二步（转移项与 $\theta$ 无关）。}
+对 \eqref{eq:traj} 取对数再对 $\theta$ 求梯度，含 $\rho_0$ 与 $P$ 的项均为零：
+\begin{equation}\label{eq:score}
+  \gradth\log p_\theta(\tau)
+  =\underbrace{\gradth\log\rho_0(s_0)}_{=\,0}
+  +\sum_{t=0}^{T}\gradth\log\pi_\theta(a_t\mid s_t)
+  +\underbrace{\sum_{t=0}^{T-1}\gradth\log P(s_{t+1}\mid s_t,a_t)}_{=\,0}.
+\end{equation}
+将 \eqref{eq:score} 代入 \eqref{eq:logderiv} 并展开 $R(\tau)$，得
+\begin{equation}\label{eq:reinforce}
+  \gradth J(\theta)
+  =\sum_{t=0}^{T}\sum_{t'=0}^{T}\gamma^{t'}\,
+   \E\!\bigl[\gradth\log\pi_\theta(a_t\mid s_t)\,r(s_{t'},a_{t'})\bigr].
+\end{equation}
+
+\textbf{第三步（因果性）。}
+记 $h_t=(s_0,a_0,\dots,s_t)$。当 $t'<t$ 时，$r(s_{t'},a_{t'})$ 由 $h_t$ 决定（动作连续时，把对 $a$ 的求和读作积分），于是
+\begin{equation}\label{eq:causal}
+\begin{aligned}
+  \E\!\bigl[\gradth\log\pi_\theta(a_t\mid s_t)\,r(s_{t'},a_{t'})\bigr]
+  &=\E\Bigl[r(s_{t'},a_{t'})\;
+     \E\bigl[\gradth\log\pi_\theta(a_t\mid s_t)\bigm| h_t\bigr]\Bigr]\\
+  &=\E\Bigl[r(s_{t'},a_{t'})\sum_{a}\pi_\theta(a\mid s_t)\,\gradth\log\pi_\theta(a\mid s_t)\Bigr]\\
+  &=\E\Bigl[r(s_{t'},a_{t'})\sum_{a}\gradth\pi_\theta(a\mid s_t)\Bigr]\\
+  &=\E\Bigl[r(s_{t'},a_{t'})\,\gradth\underbrace{\sum_{a}\pi_\theta(a\mid s_t)}_{=\,1}\Bigr]
+   =0.
+\end{aligned}
+\end{equation}
+因此 \eqref{eq:reinforce} 中 $t'<t$ 的项全部消失，只剩 $t'\ge t$ 的项。提出 $\gamma^{t}$ 后，$\sum_{t'\ge t}\gamma^{t'-t}r(s_{t'},a_{t'})=G_t$，即得定理。
+\end{proof}
+
+\begin{remark}[Softmax 策略]
+取 $\pi_\theta(a\mid s)=\exp\bigl(\theta\trans\phi(s,a)\bigr)\big/\sum_{a'}\exp\bigl(\theta\trans\phi(s,a')\bigr)$，则
+\begin{equation}
+  \gradth\log\pi_\theta(a\mid s)=\phi(s,a)-\sum_{a'}\pi_\theta(a'\mid s)\,\phi(s,a'),
+\end{equation}
+即“特征减去其在策略下的期望”。
+\end{remark}
+
+\end{document}
