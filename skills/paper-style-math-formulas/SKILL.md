@@ -1,5 +1,5 @@
 ---
-name: paper-math
+name: paper-style-math-formulas
 description: Typeset formulas the way papers do, in chat replies and in files. Use whenever an answer or file contains math (公式, 推导, 证明, 笔记, 讲义, 文档, 报告), including a plain request to derive or explain something, or when the user says formulas look ugly. In chat, answer directly with real LaTeX (`$…$`, `$$…$$`), one derivation step per line, without making a PDF. When the user asks for a document or file, write LaTeX, compile it to PDF with the local TeX (xelatex, Chinese works) and check the rendered pages. Never write math as plain text or Unicode. Also gives the right math syntax for Markdown/Obsidian and Claude Docs targets.
 license: MIT
 compatibility: Chat replies need a client that renders `$…$` math (tested in the Claude desktop app, Code tab; a plain terminal is expected to show raw TeX). The PDF route is tested with Claude Code on macOS and needs xelatex and latexmk (TeX Live, MacTeX or TinyTeX); page images need macOS (Swift or sips).
@@ -7,7 +7,7 @@ metadata:
   version: "0.1.0"
 ---
 
-# paper-math: formulas that look like a paper
+# paper-style-math-formulas: formulas that look like a paper
 
 Math written as plain text or Unicode (`x² + ∑ᵢ αᵢ`, `∂L/∂θ`), or as TeX in a place that does not render it, looks ugly. Deliver neither. Pick the channel below, write real TeX, and look at the rendered result before handing it over whenever you can see it.
 

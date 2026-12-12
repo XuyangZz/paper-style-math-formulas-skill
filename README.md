@@ -1,10 +1,10 @@
-# paper-math
+# Paper-Style Math Formulas for Claude Code
 
 **Formulas that look like a paper, in the answers and documents your AI agent writes.**
 
 English | [简体中文](README.zh-CN.md)
 
-`paper-math` is a skill for [Claude Code](https://claude.com/product/claude-code). When an answer or a file contains math, it has the agent write real LaTeX. In chat that means formulas the client typesets (`$…$` inline, `$$…$$` for display, one derivation step per line), with no PDF in the way. When you ask for a document, it means LaTeX compiled to a PDF with xelatex, and the rendered pages checked before the result is handed over. No formulas typed as plain text or Unicode, and no raw `$…$` left showing where nothing renders it.
+`paper-style-math-formulas` (formerly `paper-math`) is a skill for [Claude Code](https://claude.com/product/claude-code). When an answer or a file contains math, it has the agent write real LaTeX. In chat that means formulas the client typesets (`$…$` inline, `$$…$$` for display, one derivation step per line), with no PDF in the way. When you ask for a document, it means LaTeX compiled to a PDF with xelatex, and the rendered pages checked before the result is handed over. No formulas typed as plain text or Unicode, and no raw `$…$` left showing where nothing renders it.
 
 ## The problem
 
@@ -21,7 +21,7 @@ Ask an agent for a derivation and the math usually arrives as one of these:
 
 The same derivation as a PDF, typeset by this skill:
 
-![The policy gradient theorem and the start of its proof, typeset with paper-math](assets/policy-gradient-en.png)
+![The policy gradient theorem and the start of its proof, typeset with paper-style-math-formulas](assets/policy-gradient-en.png)
 
 The full example is [examples/policy-gradient-en/policy-gradient.pdf](examples/policy-gradient-en/policy-gradient.pdf) ([source](examples/policy-gradient-en/policy-gradient.tex)). There is a Chinese one next to it in [examples/policy-gradient-zh](examples/policy-gradient-zh).
 
@@ -37,9 +37,9 @@ The full example is [examples/policy-gradient-en/policy-gradient.pdf](examples/p
    | Claude Docs | display formulas only, as `latex` code blocks; derivation-heavy documents go to PDF instead |
 
 2. **Answers in the chat, typeset.** The reply carries real LaTeX that the client renders: the result first in a box, then the derivation as an `aligned` block with one step per line, a short sentence before each formula, side notes in marked blocks. Nothing is compiled, so there is no wait.
-3. **Writes LaTeX from a template** when you ask for a document. [`template-en.tex`](skills/paper-math/template-en.tex) (`article`) or [`template-zh.tex`](skills/paper-math/template-zh.tex) (`ctexart`, for Chinese or mixed text). Both give you the amsmath stack, theorem, lemma, definition and proof environments with one shared counter, a few macros (`\E`, `\dd`, `\argmax`, `\coloneqq`, …) and a compact title block.
-4. **Builds and looks.** [`build.sh`](skills/paper-math/build.sh) runs `latexmk -xelatex`, prints the errors and the warnings that matter (overfull boxes, missing glyphs, undefined references), copies the PDF next to the source and renders each page to `build/page-N.png`. The agent opens those images and fixes what it sees before delivering.
-5. **Follows paper conventions** in both routes: symbols defined before use, derivations aligned on `=` with one step per line, upright operators, no Unicode math in the source; in PDFs, numbers only on equations that are referenced. The full list is in [SKILL.md](skills/paper-math/SKILL.md).
+3. **Writes LaTeX from a template** when you ask for a document. [`template-en.tex`](skills/paper-style-math-formulas/template-en.tex) (`article`) or [`template-zh.tex`](skills/paper-style-math-formulas/template-zh.tex) (`ctexart`, for Chinese or mixed text). Both give you the amsmath stack, theorem, lemma, definition and proof environments with one shared counter, a few macros (`\E`, `\dd`, `\argmax`, `\coloneqq`, …) and a compact title block.
+4. **Builds and looks.** [`build.sh`](skills/paper-style-math-formulas/build.sh) runs `latexmk -xelatex`, prints the errors and the warnings that matter (overfull boxes, missing glyphs, undefined references), copies the PDF next to the source and renders each page to `build/page-N.png`. The agent opens those images and fixes what it sees before delivering.
+5. **Follows paper conventions** in both routes: symbols defined before use, derivations aligned on `=` with one step per line, upright operators, no Unicode math in the source; in PDFs, numbers only on equations that are referenced. The full list is in [SKILL.md](skills/paper-style-math-formulas/SKILL.md).
 
 What `build.sh` prints for a clean document:
 
@@ -62,12 +62,12 @@ You need:
 - For the page images of PDFs: macOS. They come from a small Swift helper, so `swiftc` (Xcode Command Line Tools) gives you every page; without it you get page 1 through `sips`.
 
 ```bash
-git clone https://github.com/XuyangZz/paper-math-skill.git
+git clone https://github.com/XuyangZz/paper-style-math-formulas-skill.git
 mkdir -p ~/.claude/skills
-cp -R paper-math-skill/skills/paper-math ~/.claude/skills/
+cp -R paper-style-math-formulas-skill/skills/paper-style-math-formulas ~/.claude/skills/
 ```
 
-Then start a new Claude Code session; the skill is listed as `paper-math`. To check that TeX is found:
+Then start a new Claude Code session; the skill is listed as `paper-style-math-formulas`. To check that TeX is found:
 
 ```bash
 command -v latexmk xelatex
@@ -76,10 +76,12 @@ command -v latexmk xelatex
 To update, pull and copy again:
 
 ```bash
-git -C paper-math-skill pull
-rm -rf ~/.claude/skills/paper-math
-cp -R paper-math-skill/skills/paper-math ~/.claude/skills/
+git -C paper-style-math-formulas-skill pull
+rm -rf ~/.claude/skills/paper-style-math-formulas
+cp -R paper-style-math-formulas-skill/skills/paper-style-math-formulas ~/.claude/skills/
 ```
+
+If you installed it under its old name, `paper-math`, delete that folder (`rm -rf ~/.claude/skills/paper-math`) and change the skill name in your `CLAUDE.md` rule to `paper-style-math-formulas`.
 
 ## Use
 
@@ -98,7 +100,7 @@ If you want it applied every time, rather than only when Claude decides it fits,
 ```markdown
 ## Math formatting
 
-When an answer or document contains derivations or formulas, follow the `paper-math` skill:
+When an answer or document contains derivations or formulas, follow the `paper-style-math-formulas` skill:
 
 - In chat, answer directly with LaTeX: `$…$` inline, `$$…$$` for display, one derivation step per line. Don't make a PDF unless I ask for a file. Never write formulas as plain text or Unicode.
 - When I ask for a document (notes, report, handout, proof), write LaTeX, compile it to PDF, and look at the rendered pages before delivering. Don't put it in Claude Docs unless I ask (inline math doesn't render there).
@@ -109,8 +111,8 @@ When an answer or document contains derivations or formulas, follow the `paper-m
 You can also run the builder yourself:
 
 ```bash
-bash ~/.claude/skills/paper-math/build.sh notes.tex                        # notes.pdf and build/page-N.png
-PAPER_MATH_NO_IMAGES=1 bash ~/.claude/skills/paper-math/build.sh notes.tex  # compile and checks only
+bash ~/.claude/skills/paper-style-math-formulas/build.sh notes.tex                        # notes.pdf and build/page-N.png
+PAPER_MATH_NO_IMAGES=1 bash ~/.claude/skills/paper-style-math-formulas/build.sh notes.tex  # compile and checks only
 ```
 
 `build.sh doc.tex [scale] [max_pages]` takes an image scale (default 2) and a page limit for the images (default 6).
@@ -125,11 +127,11 @@ PAPER_MATH_NO_IMAGES=1 bash ~/.claude/skills/paper-math/build.sh notes.tex  # co
 ## What's in the repo
 
 ```text
-skills/paper-math/    the skill: SKILL.md, build.sh, pdf2png.swift, template-en.tex, template-zh.tex
-examples/             the policy gradient theorem, in English and Chinese (.tex and PDF)
-tests/selftest.sh     builds both templates and both examples, checks that a broken file is flagged
-snippets/             the optional global rule for CLAUDE.md
-assets/               images used in this README
+skills/paper-style-math-formulas/    the skill: SKILL.md, build.sh, pdf2png.swift, template-en.tex, template-zh.tex
+examples/                            the policy gradient theorem, in English and Chinese (.tex and PDF)
+tests/selftest.sh                    builds both templates and both examples, checks that a broken file is flagged
+snippets/                            the optional global rule for CLAUDE.md
+assets/                              images used in this README
 ```
 
 ## Tested scope
@@ -144,7 +146,7 @@ Neither route checks mathematics: the build checks typesetting, and chat checks 
 
 ## Related
 
-[amelieloher/math-paper-skills](https://github.com/amelieloher/math-paper-skills) contains agent skills for writing research mathematics in LaTeX. It is aimed at writing papers; `paper-math` is about getting formulas right in the answers and documents an agent hands you.
+[amelieloher/math-paper-skills](https://github.com/amelieloher/math-paper-skills) contains agent skills for writing research mathematics in LaTeX. It is aimed at writing papers; `paper-style-math-formulas` is about getting formulas right in the answers and documents an agent hands you.
 
 ## License
 

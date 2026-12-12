@@ -7,7 +7,7 @@
 set -u
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
-skill="$root/skills/paper-math"
+skill="$root/skills/paper-style-math-formulas"
 fail=0
 ok()  { echo "  ok    $1"; }
 bad() { echo "  FAIL  $1"; fail=1; }
@@ -18,11 +18,11 @@ done
 
 echo "== skill metadata"
 if [ "$(head -1 "$skill/SKILL.md")" = "---" ]; then ok "frontmatter opens with ---"; else bad "frontmatter does not open with ---"; fi
-if grep -q '^name: paper-math$' "$skill/SKILL.md"; then ok "name: paper-math"; else bad "missing 'name: paper-math'"; fi
+if grep -q '^name: paper-style-math-formulas$' "$skill/SKILL.md"; then ok "name: paper-style-math-formulas"; else bad "missing 'name: paper-style-math-formulas'"; fi
 if grep -q '^description: .\{40,\}' "$skill/SKILL.md"; then ok "description present"; else bad "description missing or too short"; fi
-if [ "$(basename "$skill")" = "paper-math" ]; then ok "folder name matches the skill name"; else bad "skill folder must be named paper-math"; fi
+if [ "$(basename "$skill")" = "paper-style-math-formulas" ]; then ok "folder name matches the skill name"; else bad "skill folder must be named paper-style-math-formulas"; fi
 
-tmp="$(mktemp -d "${TMPDIR:-/tmp}/paper-math-selftest.XXXXXX")" || exit 1
+tmp="$(mktemp -d "${TMPDIR:-/tmp}/paper-style-math-formulas-selftest.XXXXXX")" || exit 1
 trap 'rm -rf "$tmp"' EXIT
 
 check_build() {   # label, source .tex: must compile cleanly

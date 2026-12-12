@@ -1,11 +1,11 @@
 % !TEX program = xelatex
-% paper-math template (Chinese): xelatex + ctexart, amsmath stack. English version: template-en.tex.
-% ctexart handles Chinese and English together, so keep this file for mixed documents too.
-\documentclass[11pt,a4paper]{ctexart}
+% paper-style-math-formulas template (English): xelatex + article, amsmath stack. Chinese version: template-zh.tex.
+% US Letter instead of A4: change a4paper to letterpaper.
+\documentclass[11pt,a4paper]{article}
 \usepackage[margin=2.6cm]{geometry}
 \usepackage{amsmath,amssymb,amsthm,bm}
 \usepackage{xcolor}
-\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
 
 %% ---------- math macros (extend freely; keep names short and consistent) ----------
 \DeclareMathOperator*{\argmax}{arg\,max}
@@ -22,11 +22,10 @@
 \providecommand{\coloneqq}{\vcentcolon\mathrel{\mkern-1.2mu}=}  % ":=", same look as mathtools' \coloneqq
 
 %% ---------- theorem-like environments (one shared counter, as in papers) ----------
-\newtheorem{theorem}{定理}
-\newtheorem{lemma}[theorem]{引理}
-\theoremstyle{definition}\newtheorem{definition}[theorem]{定义}
-\theoremstyle{remark}\newtheorem*{remark}{注}
-\renewcommand{\proofname}{证明}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem*{remark}{Remark}
 
 %% ---------- compact title block, page numbers only ----------
 \makeatletter
@@ -39,29 +38,29 @@
 \makeatother
 \pagestyle{plain}
 
-\title{标题}
+\title{Title}
 \author{}
 \date{}
 
 \begin{document}
 \maketitle
 
-\section{设定}
-% 先定义符号与假设，再给结论。行内公式只放短符号，长公式用行间。
-考虑 \dots，记 $x\in\R^d$，$p(x)$ 为其密度。期望定义为
+\section{Setup}
+% Define symbols and assumptions first, then state results. Keep inline math short; put long formulas in display.
+Consider \dots, with $x\in\R^d$ and density $p(x)$. The expectation is defined as
 \begin{equation}\label{eq:def}
   \E[f(X)]\coloneqq\int f(x)\,p(x)\dd x.
 \end{equation}
 
-\begin{theorem}[名称]\label{thm:main}
-  在条件 \dots 下，
+\begin{theorem}[Name]\label{thm:main}
+  Under the assumptions above,
   \begin{equation}\label{eq:main}
     \Var(X)=\E[X^2]-\bigl(\E[X]\bigr)^2.
   \end{equation}
 \end{theorem}
 
 \begin{proof}
-  % 每行一步变换，需要时在行尾注明依据。
+  % One transformation per line; justify non-obvious steps at the end of the line.
   \begin{equation}\label{eq:step}
   \begin{aligned}
     \Var(X)&=\E\bigl[(X-\E[X])^2\bigr]\\
@@ -69,7 +68,7 @@
             =\E[X^2]-\bigl(\E[X]\bigr)^2.
   \end{aligned}
   \end{equation}
-  由 \eqref{eq:def} 与线性性即得 \eqref{eq:main}。
+  The claim~\eqref{eq:main} follows from the definition~\eqref{eq:def} and linearity.
 \end{proof}
 
 \end{document}

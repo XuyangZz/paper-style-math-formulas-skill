@@ -6,6 +6,7 @@
 - `SKILL.md` gets a "Chat route" section with a layout recipe and a worked shape; the PDF route is unchanged, and the writing conventions are split into "both routes" and "PDF route only".
 - `snippets/global-rule.md` and both READMEs follow, and the tested scope now says what was checked for chat (Claude desktop app, Code tab) and what was not (terminal, other clients).
 - If a client shows formulas as raw TeX, ask for a PDF; the skill switches to the PDF route for the rest of the session.
+- Renamed the skill from `paper-math` to `paper-style-math-formulas`: the folder `skills/paper-math/` is now `skills/paper-style-math-formulas/`, the `name` in `SKILL.md` changed with it, and the GitHub repository is now `paper-style-math-formulas-skill` (GitHub redirects the old address). If you installed the old name, delete `~/.claude/skills/paper-math`, install the new folder, and change the skill name in your `CLAUDE.md` rule.
 
 ## 0.1.0 (2026-12-12)
 
