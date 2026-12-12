@@ -19,7 +19,19 @@ Ask an agent for a derivation and the math usually arrives as one of these:
 - TeX source dumped into a place that does not render it;
 - a document editor that renders only part of it. In Claude's Docs connector (as of December 2026) a formula shows up as an equation only when it is a display block, a `latex` code block; inline math inside a sentence stays plain text.
 
-The same derivation as a PDF, typeset by this skill:
+## Before and after
+
+**In chat.** The same request in the Claude desktop app (Code tab): explain and derive the most important formula in information theory. The two images are excerpts of two separate runs, starting at Step 3 of the derivation, so the wording differs.
+
+Without the skill, the formulas are plain text and Unicode inside code blocks: subscripts like `nᵢ`, sums like `Σᵢ`, and the justifications as bracketed text on the right.
+
+![Before: the derivation's formulas written as Unicode text inside code blocks](assets/chat-before.png)
+
+With the skill, the same steps are typeset: one step per line, aligned on `=`, each justification after its line, and the equation number at the end.
+
+![After: the same derivation with typeset formulas, aligned one step per line](assets/chat-after.png)
+
+**As a PDF.** When you ask for a document, the skill builds a PDF instead. The policy gradient derivation from the plain-text example above, typeset:
 
 ![The policy gradient theorem and the start of its proof, typeset with paper-style-math-formulas](assets/policy-gradient-en.png)
 
