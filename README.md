@@ -1,10 +1,10 @@
 # paper-math
 
-**Formulas that look like a paper, in the documents your AI agent writes.**
+**Formulas that look like a paper, in the answers and documents your AI agent writes.**
 
 English | [简体中文](README.zh-CN.md)
 
-`paper-math` is a skill for [Claude Code](https://claude.com/product/claude-code). When a document, note, report or proof contains math, it has the agent write real LaTeX, compile it to a PDF with xelatex, and look at the rendered pages before handing the result over. No formulas typed as plain text or Unicode, and no raw `$…$` left showing where nothing renders it.
+`paper-math` is a skill for [Claude Code](https://claude.com/product/claude-code). When an answer or a file contains math, it has the agent write real LaTeX. In chat that means formulas the client typesets (`$…$` inline, `$$…$$` for display, one derivation step per line), with no PDF in the way. When you ask for a document, it means LaTeX compiled to a PDF with xelatex, and the rendered pages checked before the result is handed over. No formulas typed as plain text or Unicode, and no raw `$…$` left showing where nothing renders it.
 
 ## The problem
 
@@ -19,7 +19,7 @@ Ask an agent for a derivation and the math usually arrives as one of these:
 - TeX source dumped into a place that does not render it;
 - a document editor that renders only part of it. In Claude's Docs connector (as of December 2026) a formula shows up as an equation only when it is a display block, a `latex` code block; inline math inside a sentence stays plain text.
 
-The same derivation, typeset by this skill:
+The same derivation as a PDF, typeset by this skill:
 
 ![The policy gradient theorem and the start of its proof, typeset with paper-math](assets/policy-gradient-en.png)
 
@@ -31,14 +31,15 @@ The full example is [examples/policy-gradient-en/policy-gradient.pdf](examples/p
 
    | Deliverable | Route |
    | --- | --- |
-   | Document, notes, report, handout, derivation, proof | PDF built from LaTeX (the default whenever there is more than a line or two of math) |
+   | Chat reply: a question, an explanation, a derivation, a proof, however long | `$…$` and `$$…$$` in the reply itself, one derivation step per line; no PDF unless you ask |
+   | Document, notes, report, handout that you ask for as a file | PDF built from LaTeX |
    | Markdown file (Obsidian, GitHub, VS Code) | `$…$` and `$$…$$`, plain TeX with no custom macros |
    | Claude Docs | display formulas only, as `latex` code blocks; derivation-heavy documents go to PDF instead |
-   | Chat reply | short formulas inline; anything long goes to a PDF |
 
-2. **Writes LaTeX from a template.** [`template-en.tex`](skills/paper-math/template-en.tex) (`article`) or [`template-zh.tex`](skills/paper-math/template-zh.tex) (`ctexart`, for Chinese or mixed text). Both give you the amsmath stack, theorem, lemma, definition and proof environments with one shared counter, a few macros (`\E`, `\dd`, `\argmax`, `\coloneqq`, …) and a compact title block.
-3. **Builds and looks.** [`build.sh`](skills/paper-math/build.sh) runs `latexmk -xelatex`, prints the errors and the warnings that matter (overfull boxes, missing glyphs, undefined references), copies the PDF next to the source and renders each page to `build/page-N.png`. The agent opens those images and fixes what it sees before delivering.
-4. **Follows paper conventions**: symbols defined before use, derivations aligned on `=` with one step per line, numbers only on equations that are referenced, upright operators, no Unicode math in the source. The full list is in [SKILL.md](skills/paper-math/SKILL.md).
+2. **Answers in the chat, typeset.** The reply carries real LaTeX that the client renders: the result first in a box, then the derivation as an `aligned` block with one step per line, a short sentence before each formula, side notes in marked blocks. Nothing is compiled, so there is no wait.
+3. **Writes LaTeX from a template** when you ask for a document. [`template-en.tex`](skills/paper-math/template-en.tex) (`article`) or [`template-zh.tex`](skills/paper-math/template-zh.tex) (`ctexart`, for Chinese or mixed text). Both give you the amsmath stack, theorem, lemma, definition and proof environments with one shared counter, a few macros (`\E`, `\dd`, `\argmax`, `\coloneqq`, …) and a compact title block.
+4. **Builds and looks.** [`build.sh`](skills/paper-math/build.sh) runs `latexmk -xelatex`, prints the errors and the warnings that matter (overfull boxes, missing glyphs, undefined references), copies the PDF next to the source and renders each page to `build/page-N.png`. The agent opens those images and fixes what it sees before delivering.
+5. **Follows paper conventions** in both routes: symbols defined before use, derivations aligned on `=` with one step per line, upright operators, no Unicode math in the source; in PDFs, numbers only on equations that are referenced. The full list is in [SKILL.md](skills/paper-math/SKILL.md).
 
 What `build.sh` prints for a clean document:
 
@@ -56,8 +57,9 @@ What `build.sh` prints for a clean document:
 You need:
 
 - [Claude Code](https://claude.com/product/claude-code).
-- A TeX distribution that provides `xelatex` and `latexmk` (MacTeX, TeX Live or TinyTeX). The templates use only `amsmath`, `amssymb`, `amsthm`, `bm`, `xcolor` and `hyperref`, plus `ctex` for the Chinese one.
-- macOS, for the page images. They come from a small Swift helper, so `swiftc` (Xcode Command Line Tools) gives you every page; without it you get page 1 through `sips`.
+- For chat replies: a client that renders `$…$` math. The Claude desktop app's Code tab does (see "Tested scope"). A plain terminal does not and shows the raw TeX; ask for a PDF there.
+- For PDFs: a TeX distribution that provides `xelatex` and `latexmk` (MacTeX, TeX Live or TinyTeX). The templates use only `amsmath`, `amssymb`, `amsthm`, `bm`, `xcolor` and `hyperref`, plus `ctex` for the Chinese one.
+- For the page images of PDFs: macOS. They come from a small Swift helper, so `swiftc` (Xcode Command Line Tools) gives you every page; without it you get page 1 through `sips`.
 
 ```bash
 git clone https://github.com/XuyangZz/paper-math-skill.git
@@ -81,9 +83,13 @@ cp -R paper-math-skill/skills/paper-math ~/.claude/skills/
 
 ## Use
 
-The skill is picked up from its description, so a plain request is enough:
+The skill is picked up from its description, so a plain request is enough. A question gets its answer in the chat:
 
-> Write up the derivation of the policy gradient theorem as a short note.
+> What is the most important formula in information theory? Derive it.
+
+The agent replies with real LaTeX that the client typesets, and writes no file. Ask for a document and you get a PDF:
+
+> Write up the derivation of the policy gradient theorem as a short PDF note.
 
 The agent copies a template, writes the `.tex`, builds it, looks at the pages and gives you `notes.pdf` and `notes.tex`.
 
@@ -92,11 +98,12 @@ If you want it applied every time, rather than only when Claude decides it fits,
 ```markdown
 ## Math formatting
 
-When a document or answer contains derivations or formulas (notes, reports, proofs, handouts), follow the `paper-math` skill:
+When an answer or document contains derivations or formulas, follow the `paper-math` skill:
 
-- Write LaTeX, compile it to PDF, and look at the rendered pages before delivering. Never write formulas as plain text or Unicode.
-- Default to a PDF for documents with formulas. Don't put them in Claude Docs unless I ask (inline math doesn't render there).
+- In chat, answer directly with LaTeX: `$…$` inline, `$$…$$` for display, one derivation step per line. Don't make a PDF unless I ask for a file. Never write formulas as plain text or Unicode.
+- When I ask for a document (notes, report, handout, proof), write LaTeX, compile it to PDF, and look at the rendered pages before delivering. Don't put it in Claude Docs unless I ask (inline math doesn't render there).
 - In Markdown files use `$…$` and `$$…$$`.
+- If I tell you formulas show up as raw TeX in chat, use the PDF route instead.
 ```
 
 You can also run the builder yourself:
@@ -127,15 +134,17 @@ assets/               images used in this README
 
 ## Tested scope
 
-Tested: Claude Code on macOS with TinyTeX (TeX Live 2026, latexmk 4.89). `bash tests/selftest.sh` builds the two templates and the two examples with no warnings, checks that a deliberately broken file is flagged, and checks that page images are produced.
+Chat replies: tested in the Claude desktop app, Code tab. Inline `$…$`, display `$$…$$` and `aligned` blocks (with `\frac`, `\sum`, `\log`, `\mid`, `\,`) are typeset there. Other standard commands the skill uses (`\boxed`, `\operatorname`, `\text`) are expected to work but were not checked one by one. I have not tried the terminal version of Claude Code, which I expect to show raw TeX. The skill cannot see how a client renders a reply, so it sticks to plain TeX and relies on you telling it when formulas show up raw.
 
-Not tested: Linux, Windows, agents other than Claude Code, and Word output through pandoc. `SKILL.md` follows the generic Agent Skills layout, so it may load elsewhere, but I have not tried. The Chinese template relies on `ctex` picking up the Songti, Heiti and Kaiti fonts that ship with macOS.
+PDFs: tested with Claude Code on macOS with TinyTeX (TeX Live 2026, latexmk 4.89). `bash tests/selftest.sh` builds the two templates and the two examples with no warnings, checks that a deliberately broken file is flagged, and checks that page images are produced.
 
-The build checks typesetting, not mathematics. The agent can still get a step wrong, so read the proof.
+Not tested: Linux, Windows, agents other than Claude Code, other chat clients, and Word output through pandoc. `SKILL.md` follows the generic Agent Skills layout, so it may load elsewhere, but I have not tried. The Chinese template relies on `ctex` picking up the Songti, Heiti and Kaiti fonts that ship with macOS.
+
+Neither route checks mathematics: the build checks typesetting, and chat checks nothing. The agent can still get a step wrong, so read the proof.
 
 ## Related
 
-[amelieloher/math-paper-skills](https://github.com/amelieloher/math-paper-skills) contains agent skills for writing research mathematics in LaTeX. It is aimed at writing papers; `paper-math` is about getting formulas right in the documents an agent hands you.
+[amelieloher/math-paper-skills](https://github.com/amelieloher/math-paper-skills) contains agent skills for writing research mathematics in LaTeX. It is aimed at writing papers; `paper-math` is about getting formulas right in the answers and documents an agent hands you.
 
 ## License
 
