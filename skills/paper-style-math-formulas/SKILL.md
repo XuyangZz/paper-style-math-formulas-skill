@@ -4,7 +4,7 @@ description: Typeset formulas the way papers do, in chat replies and in files. U
 license: MIT
 compatibility: Chat replies need a client that renders `$…$` math (tested in the Claude desktop app, Code tab; a plain terminal is expected to show raw TeX). The PDF route is tested with Claude Code on macOS and needs xelatex and latexmk (TeX Live, MacTeX or TinyTeX); page images need macOS (Swift or sips).
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # paper-style-math-formulas: formulas that look like a paper
